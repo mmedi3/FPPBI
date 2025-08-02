@@ -1,0 +1,28 @@
+-- Задание 1
+-- Пользователи, которые купили 2 любых корма для животных (кроме Kitekat) в период 1-15 августа
+
+SELECT o.user_id
+FROM orders o
+JOIN order_lines ol ON o.order_id = ol.order_id
+JOIN products p ON ol.product_id = p.product_id
+JOIN Calendar c ON o.order_date = c.Date
+WHERE p.category = 'Продукция для животных'
+  AND p.product != 'Корм Kitekat для кошек, с кроликом в соусе, 85 г'
+  AND c.MonthNumber = 8 AND c.Date BETWEEN '2025-08-01' AND '2025-08-15'
+GROUP BY o.user_id
+HAVING COUNT(DISTINCT p.product_id) >= 2;
+
+-- Задание 3
+-- Топ 5 самых часто встречающихся товаров в заказах пользователей из СПб за период 15-30 августа
+
+SELECT p.product, COUNT(*) AS product_count
+FROM orders o
+JOIN warehouses w ON o.warehouse_id = w.warehouse_id
+JOIN order_lines ol ON o.order_id = ol.order_id
+JOIN products p ON ol.product_id = p.product_id
+JOIN Calendar c ON o.order_date = c.Date
+WHERE w.city = 'СПб'
+  AND c.MonthNumber = 8 AND c.Date BETWEEN '2025-08-15' AND '2025-08-30'
+GROUP BY p.product
+ORDER BY product_count DESC
+LIMIT 5;
